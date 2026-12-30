@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["9U6UY6KVF6.com.onurbenli.dragvolt"],
+        "components": [
+          { "/": "/race*", "comment": "Dragvolt challenge links" }
+        ]
+      }
+    ]
+  }
+}

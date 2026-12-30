@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6825300366">
+<title>Dragvolt challenge</title>
+<meta property="og:title" content="Dragvolt: beat my run">
+<meta property="og:description" content="Night street drag racing. Race my recorded run.">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 50% 30%, #262b3a 0%, #12141c 60%); color: #fff;
+         font-family: -apple-system, "Avenir Next", system-ui, sans-serif; text-align: center; }
+  main { max-width: 380px; padding: 32px 24px; }
+  .brand { font-weight: 900; font-style: italic; letter-spacing: 2px; font-size: 34px; color: #ffb81a; margin: 0 0 4px; }
+  .tag { font-size: 13px; letter-spacing: 1px; color: #ffb81a; opacity: .75; margin: 0 0 36px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .time { font-size: 44px; font-weight: 900; font-style: italic; color: #33f259; margin: 12px 0 4px; font-variant-numeric: tabular-nums; }
+  .strip { font-size: 14px; opacity: .65; margin: 0 0 32px; }
+  a.button { display: block; padding: 16px; border-radius: 30px; font-weight: 800; font-size: 18px; text-decoration: none; margin: 12px 0; }
+  .open { background: #ffb81a; color: #000; }
+  .store { border: 2px solid rgba(255,255,255,.5); color: #fff; }
+  .note { font-size: 12px; opacity: .5; margin-top: 24px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">DRAGVOLT</p>
+  <p class="tag" id="tag">NIGHT STREET DRAG RACING</p>
+  <h1 id="title">A racer challenges you</h1>
+  <p class="time" id="time"></p>
+  <p class="strip" id="strip"></p>
+  <a class="button open" id="open" href="#">Race this run</a>
+  <a class="button store" id="store" href="https://apps.apple.com/app/id6825300366">Get Dragvolt on the App Store</a>
+  <p class="note" id="note">Already have the game? "Race this run" opens it. New here? Install it, finish the training run, then tap the link again.</p>
+</main>
+<script>
+// The challenge travels in the link after "#": base64url of fields joined by "|":
+// format | physics | car | upgrades | paint | s/l | name | inputs | time in ms (see ChallengeLink.swift).
+(function () {
+  var words = {
+    en: ["%@ challenges you", "A racer challenges you", "%d m strip", "Race this run", "Get Dragvolt on the App Store",
+         'Already have the game? "Race this run" opens it. New here? Install it, finish the training run, then tap the link again.', "NIGHT STREET DRAG RACING"],
+    tr: ["%@ sana meydan okuyor", "Bir yarışçı sana meydan okuyor", "%d m pist", "Bu yarışa gir", "Dragvolt'u App Store'dan indir",
+         'Oyun yüklü mü? "Bu yarışa gir" oyunu açar. Yeni misin? Oyunu indir, antrenman yarışını bitir, sonra linke tekrar dokun.', "GECE SOKAK DRAG YARIŞI"],
+    pt: ["%@ desafia você", "Um piloto desafia você", "pista de %d m", "Correr contra esse tempo", "Baixe o Dragvolt na App Store",
+         'Já tem o jogo? "Correr contra esse tempo" abre o jogo. É novo? Instale, termine o treino e toque no link de novo.', "RACHA DE RUA À NOITE"],
+    es: ["%@ te reta", "Un piloto te reta", "pista de %d m", "Correr contra este tiempo", "Descarga Dragvolt en la App Store",
+         '¿Ya tienes el juego? "Correr contra este tiempo" lo abre. ¿Eres nuevo? Instálalo, termina el entrenamiento y toca el enlace otra vez.', "PIQUES CALLEJEROS DE NOCHE"]
+  };
+  var lang = (navigator.language || "en").slice(0, 2);
+  var w = words[lang] || words.en;
+  var payload = location.hash.slice(1);
+  var fields = [];
+  try {
+    var b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bytes = atob(b64), text = decodeURIComponent(escape(bytes));
+    fields = text.split("|");
+  } catch (e) { fields = []; }
+  var name = fields[6] || "";
+  document.getElementById("title").textContent = name ? w[0].replace("%@", name) : w[1];
+  if (fields[5]) document.getElementById("strip").textContent = w[2].replace("%d", fields[5] === "l" ? "450" : "300");
+  var ms = parseInt(fields[8], 10);
+  if (ms > 0) document.getElementById("time").textContent = (ms / 1000).toLocaleString(navigator.language, { minimumFractionDigits: 3 }) + " s";
+  var open = document.getElementById("open");
+  open.textContent = w[3];
+  open.href = payload ? "dragvolt://challenge#" + payload : "dragvolt://";
+  document.getElementById("store").textContent = w[4];
+  document.getElementById("note").textContent = w[5];
+  document.getElementById("tag").textContent = w[6];
+  document.documentElement.lang = lang;
+})();
+</script>
+</body>
+</html>
